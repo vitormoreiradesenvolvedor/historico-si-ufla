@@ -9,6 +9,7 @@ import pathlib
 import subprocess
 import unittest
 
+import pendencias as pend
 import regras_ppc as r
 
 AQUI = pathlib.Path(__file__).parent
@@ -97,3 +98,39 @@ class Paridade(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class ParidadePendencias(unittest.TestCase):
+    """A lista de pendências da matriz tem de ser a mesma nos dois motores."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.js = saida_js()["pendencias"]
+        cls.comps = FIX["componentes"]
+
+    def test_obrigatorios_pendentes(self):
+        py = pend.obrigatorios_pendentes(self.comps)
+        js = self.js["obrigatorios"]
+        self.assertEqual([c["codigo"] for c in py], [c["codigo"] for c in js])
+        for a, b in zip(py, js):
+            self.assertEqual(
+                (a["nome"], a["eixo"], a["horas"], a["horasAula"],
+                 a["horasAulaSemanais"], a["prerequisitos"]),
+                (b["nome"], b["eixo"], b["horas"], b["horasAula"],
+                 b["horasAulaSemanais"], b["prerequisitos"]), a["codigo"])
+
+    def test_deficit_eletivas(self):
+        self.assertEqual(pend.deficit_eletivas(self.comps), self.js["deficit"])
+
+    def test_reserva_eletivas(self):
+        py, js = pend.reserva_eletivas(self.comps), self.js["reserva"]
+        self.assertEqual(len(py), len(js))
+        for a, b in zip(py, js):
+            self.assertEqual(a, b)
+
+    def test_matriz_identica_nos_dois_lados(self):
+        """src/matriz.js é gerado do JSON: os dois lados leem o mesmo dado."""
+        js_total = sum(c["horasAula"] for c in self.js["obrigatorios"])
+        py_total = sum(c["horasAula"] for c in pend.obrigatorios_pendentes(self.comps))
+        self.assertEqual(py_total, js_total)
+        self.assertEqual(len(pend.MATRIZ["componentes"]), 123)

@@ -5,3 +5,7 @@ node_modules/
 ferramentas/dados_pessoais.json
 ferramentas/historico-si.json
 ferramentas/*.pdf
+
+# Cache do Python.
+__pycache__/
+*.pyc

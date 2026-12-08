@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resumo } from '../src/integralizacao.js';
 import { art171, recuperacao, perdaPrioridade } from '../src/regras.js';
 import { projeta, verifica } from '../src/cronograma.js';
+import { obrigatoriosPendentes, deficitEletivas, reservaEletivas } from '../src/pendencias.js';
 
 const f = JSON.parse(readFileSync(new URL('./fixtures_paridade.json', import.meta.url)));
 const p = projeta({ pendentes: f.pendentes, horasConcluidas: f.projecao.horasConcluidas,
@@ -20,4 +21,9 @@ console.log(JSON.stringify({
                                        s.horasAulaSemanais, s.ace, s.ccc, s.horasAoFim, s.percentualAoFim]),
   },
   verifica: verifica(p),
+  pendencias: {
+    obrigatorios: obrigatoriosPendentes(f.componentes),
+    deficit: deficitEletivas(f.componentes),
+    reserva: reservaEletivas(f.componentes),
+  },
 }, null, 1));

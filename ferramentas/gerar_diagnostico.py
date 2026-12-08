@@ -27,6 +27,7 @@ from reportlab.lib.units import cm
 from reportlab.platypus import (KeepTogether, PageBreak, Paragraph,
                                 SimpleDocTemplate, Spacer, Table, TableStyle)
 
+import pendencias as pend
 import regras_ppc as R
 
 # --------------------------------------------------------------------------- estilos
@@ -87,6 +88,10 @@ def kv(pairs, w=(6.4, 10.6), style=PLAIN):
 def h(n):
     return f"{n:,.2f}".replace(",", " ").replace(".", ",").replace(" ", ".") + " h"
 
+
+def pct(n):
+    """Documento em português: separador decimal é vírgula, inclusive em percentual."""
+    return f"{n}".replace(".", ",") + "%"
 
 # --------------------------------------------------------------------------- validação
 PLACEHOLDER = re.compile(r"\[[^\]]*\]")
@@ -178,13 +183,13 @@ def secao_levantamento(S, res, comps, d):
         e = res["eixos"][eid]
         linhas.append(row(e["rotulo"], h(e["exigido"]), h(e["concluido"]),
                           h(e["emCurso"]) if e["emCurso"] else "—",
-                          h(e["aCumprir"]), f'{e["percentual"]}%'))
+                          h(e["aCumprir"]), pct(e["percentual"])))
     t = res["total"]
     linhas.append([Paragraph("<b>Total</b>", CELL), Paragraph(f"<b>{h(t['exigido'])}</b>", CELL),
                    Paragraph(f"<b>{h(t['aproveitado'])}</b>", CELL),
                    Paragraph(h(t["emCurso"]) if t["emCurso"] else "—", CELL),
                    Paragraph(f"<b>{h(t['aCumprir'])}</b>", CELL),
-                   Paragraph(f"<b>{t['percentual']}%</b>", CELL)])
+                   Paragraph(f"<b>{pct(t['percentual'])}</b>", CELL)])
     S.append(tbl(linhas, [5.0 * cm, 2.4 * cm, 2.6 * cm, 2.3 * cm, 2.5 * cm, 2.2 * cm]))
 
     excedentes = [(R.EIXOS[eid][0], res["eixos"][eid]["excedente"])
@@ -200,7 +205,7 @@ def secao_levantamento(S, res, comps, d):
     g = res["gateTcc"]
     S.append(Spacer(1, 6))
     S.append(tbl([hdr("Indicador derivado", "Valor"),
-                  row("Percentual do curso integralizado", f'{t["percentual"]}%'),
+                  row("Percentual do curso integralizado", pct(t["percentual"])),
                   row(f"Gate de 60% para o {R.COMPONENTE_TCC}", h(g["exigido"])),
                   row("Horas que faltam para o gate",
                       "nenhuma — liberado" if g["liberado"] else h(g["faltam"])),
@@ -230,7 +235,7 @@ def secao_levantamento(S, res, comps, d):
         for c in pend:
             linhas.append(row(c["codigo"], c["nome"], c["horas"],
                               c.get("nota") if c.get("nota") is not None else "—",
-                              f'{c["frequencia"]}%' if c.get("frequencia") is not None else "—",
+                              pct(c["frequencia"]) if c.get("frequencia") is not None else "—",
                               f'{c["situacao"]} — {R.SITUACOES[c["situacao"]][0]}'))
         S.append(tbl(linhas, [2.0 * cm, 6.0 * cm, 1.6 * cm, 1.4 * cm, 1.5 * cm, 4.5 * cm]))
     S.append(PageBreak())
@@ -268,7 +273,7 @@ def secao_normas(S, comps, d):
         linhas = [hdr("Componente", "Nota / freq.", "Estratégias alcançadas")]
         for c, portas in rec:
             linhas.append(row(f'{c["codigo"]} — {c["nome"]}',
-                              f'{c["nota"]} / {c["frequencia"]}%',
+                              f'{c["nota"]} / {pct(c["frequencia"])}',
                               " · ".join(f'{p["estrategia"]} (art. {p["artigo"]})' for p in portas)))
         S.append(tbl(linhas, [6.4 * cm, 3.0 * cm, 7.6 * cm]))
         S.append(Spacer(1, 4))
@@ -328,9 +333,28 @@ def secao_swot(S, d):
 
 def secao_cronograma(S, res, comps, d):
     cfg = d["cronograma"]
+    # O que o histórico mostra em aberto vem primeiro: reprovação e componente em
+    # curso são pendência enquanto não houver AP lançado.
     pendentes = [{**c, "prerequisitos": c.get("prerequisitos", [])}
                  for c in comps if c["situacao"] != "AP"]
-    pendentes += [c for c in cfg.get("pendentes_extras", []) if c.get("codigo")]
+    vistos = {c["codigo"] for c in pendentes}
+
+    # O resto sai da própria matriz 202301G014, carregada por inteiro: obrigatórios
+    # que o histórico não concluiu, mais blocos de reserva para o déficit de eletivas
+    # de cada subgrupo. Nada aqui é digitado à mão.
+    for c in pend.pendentes(comps):
+        if c["codigo"] not in vistos:
+            pendentes.append(c)
+            vistos.add(c["codigo"])
+
+    # pendentes_extras segue aceito, para o que não está na matriz (aproveitamento
+    # de outro curso, componente extinto, equivalência).
+    for c in cfg.get("pendentes_extras", []):
+        if c.get("codigo") and c["codigo"] not in vistos:
+            pendentes.append(c)
+            vistos.add(c["codigo"])
+
+    deficit = pend.deficit_eletivas(comps)
 
     ace_rest = cfg.get("ace_restante", res["eixos"]["ace"]["aCumprir"])
     ccc_rest = cfg.get("ccc_restante", res["eixos"]["ccc"]["aCumprir"])
@@ -344,6 +368,16 @@ def secao_cronograma(S, res, comps, d):
                f"respeitando o teto de {R.MAX_HORAS_AULA_SEMANAIS} horas-aula semanais (art. 55), "
                f"o pré-requisito concluído em semestre anterior e o gate de "
                f"{h(R.HORAS_GATE_TCC)} para o {R.COMPONENTE_TCC}.", BODY))
+    S.append(P(f"A lista de pendências não foi digitada: sai da matriz "
+               f"{pend.MATRIZ['matriz']} carregada por inteiro "
+               f"({len(pend.MATRIZ['componentes'])} componentes, "
+               f"{pend.MATRIZ['exigenciaHorasAula']['obrigatorias']} horas-aula obrigatórias), "
+               f"cruzada com o que o histórico já concluiu. Qual eletiva cursar é escolha minha e "
+               f"ainda não está feita, então o déficit de eletivas entra como bloco de reserva, "
+               f"com o subgrupo nomeado: faltam "
+               f"{deficit['faltaSubgrupoA']} horas-aula do Subgrupo A (Computação) e "
+               f"{deficit['faltaSubgrupoB']} do Subgrupo B "
+               f"(Administração, Economia e Ciências Humanas).", BODY))
     S.append(Spacer(1, 5))
 
     for s in proj["semestres"]:
@@ -351,14 +385,14 @@ def secao_cronograma(S, res, comps, d):
                    f'(folga {s["folga"]})', H2)]
         linhas = [hdr("Código", "Nome completo", "Carga", "h-aula/sem", "Pré-requisito")]
         for c in s["componentes"]:
-            linhas.append(row(c["codigo"], c["nome"], f'{c["horas"]} h',
+            linhas.append(row(c["codigo"], c["nome"], h(c["horas"]),
                               c["horasSemanais"], ", ".join(c.get("prerequisitos", [])) or "—"))
         linhas.append([Paragraph("", CELL),
                        Paragraph(f'<b>ACE {s["ace"]} h · CCC {s["ccc"]} h</b>', CELL),
                        Paragraph(f'<b>{h(s["horasAoFim"])}</b>', CELL),
-                       Paragraph(f'<b>{s["percentualAoFim"]}%</b>', CELL),
+                       Paragraph(f'<b>{pct(s["percentualAoFim"])}</b>', CELL),
                        Paragraph("ao fim do semestre", CELL)])
-        bloco.append(tbl(linhas, [2.0 * cm, 6.8 * cm, 2.4 * cm, 2.6 * cm, 3.2 * cm]))
+        bloco.append(tbl(linhas, [2.5 * cm, 6.5 * cm, 2.4 * cm, 2.4 * cm, 3.2 * cm]))
         bloco.append(Spacer(1, 8))
         S.append(KeepTogether(bloco))
 
@@ -367,7 +401,7 @@ def secao_cronograma(S, res, comps, d):
                   row("Semestre projetado de colação", proj["colacao"] or "—"),
                   row("Semestres projetados", len(proj["semestres"])),
                   row(f"{R.COMPONENTE_TCC} alocado em",
-                      f'{proj["tcc"]["semestre"]} ({proj["tcc"]["percentualAoFim"]}% ao fim)'
+                      f'{proj["tcc"]["semestre"]} ({pct(proj["tcc"]["percentualAoFim"])} ao fim)'
                       if proj["tcc"] else "não alocado — ver avisos"),
                   row("ACE distribuída", f"{sum(s['ace'] for s in proj['semestres'])} h"),
                   row("CCC distribuída", f"{sum(s['ccc'] for s in proj['semestres'])} h"),
@@ -380,11 +414,10 @@ def secao_cronograma(S, res, comps, d):
     if proj["tcc"] is None or res["total"]["aproveitado"] + sum(
             c["horas"] for s in proj["semestres"] for c in s["componentes"]) < R.TOTAL_PPC * 0.9:
         S.append(Spacer(1, 4))
-        S.append(P("<b>Leia a data de colação com esta ressalva:</b> a projeção só conhece os "
-                   "componentes listados. Enquanto a matriz 202301G014 não estiver lançada por "
-                   "inteiro em <i>pendentes_extras</i>, com código, nome completo, carga e "
-                   "pré-requisito de cada componente que falta, o semestre acima é o fim da "
-                   "lista informada, não o fim do curso.", SMALL))
+        S.append(P("<b>Leia a data de colação com esta ressalva:</b> a matriz está carregada por "
+                   "inteiro, então o que pode faltar não é componente da matriz, e sim registro do "
+                   "histórico. Se o histórico importado estiver incompleto, componente já concluído "
+                   "aparece como pendente e a colação sai mais tarde do que será.", SMALL))
     S.append(Spacer(1, 6))
     S.append(P("Nenhuma hora de ACE foi contada como CCC, nem o contrário: a Resolução de ACE, "
                "art. 6º, proíbe a duplicidade de aproveitamento.", SMALL))
@@ -398,7 +431,9 @@ def secao_declaracoes(S, d, proj, v, res):
     tcc_ok = proj["tcc"] is not None
     itens = [
         ("sim", "Todos os números foram calculados a partir do histórico exportado, não estimados."),
-        ("sim", "Todo componente do cronograma tem código e nome completo."),
+        ("sim", "Todo componente do cronograma tem código e nome completo, exceto os blocos de "
+                "reserva de eletiva (ELETIVA-A, ELETIVA-B), que trazem o subgrupo e a carga "
+                "porque a escolha da eletiva ainda não foi feita."),
         ("sim" if v["ok"] else "não",
          "Nenhum componente foi alocado antes do semestre em que seu pré-requisito é concluído."),
         ("sim" if all(s["horasAulaSemanais"] <= R.MAX_HORAS_AULA_SEMANAIS
@@ -502,7 +537,7 @@ def main(argv):
                             author=dados["identificacao"]["nome"])
     doc.build(S, onFirstPage=rodape, onLaterPages=rodape)
     print(f"Gerado: {saida}")
-    print(f"  {res['total']['percentual']}% integralizado — {h(res['total']['aproveitado'])}")
+    print(f"  {pct(res["total"]["percentual"])} integralizado — {h(res['total']['aproveitado'])}")
     print(f"  colação projetada: {proj['colacao']}")
     print(f"  verificação: {'sem violações' if v['ok'] else str(len(v['problemas'])) + ' problema(s)'}")
     return 0

@@ -460,6 +460,8 @@ function renderRevisao(r) {
 
 import { projeta, verifica } from './cronograma.js';
 import { resumo as resumoEixos } from './integralizacao.js';
+import { MATRIZ } from './matriz.js';
+import { pendentes as pendentesDaMatriz, deficitEletivas } from './pendencias.js';
 
 $('#form-cronograma').addEventListener('submit', (ev) => {
   ev.preventDefault();
@@ -476,15 +478,26 @@ function renderCronograma(opcoes) {
   const alvo = $('#cronograma');
   alvo.replaceChildren();
 
-  const pendentes = componentes
-    .filter((c) => c.situacao !== 'AP')
-    .map((c) => ({ ...c, prerequisitos: c.prerequisitos ?? [] }));
-
-  if (!pendentes.length) {
+  if (!componentes.length) {
     alvo.append(el('p', { className: 'empty',
-      textContent: 'Nenhum componente pendente lançado para projetar.' }));
+      textContent: 'Lance o histórico antes de projetar o cronograma.' }));
     return;
   }
+
+  // O que o histórico mostra em aberto vem primeiro; o resto sai da matriz
+  // 202301G014 inteira, para a projeção não terminar no fim da lista lançada.
+  const abertos = componentes
+    .filter((c) => c.situacao !== 'AP')
+    .map((c) => ({ ...c, prerequisitos: c.prerequisitos ?? [] }));
+  const vistos = new Set(abertos.map((c) => c.codigo));
+  const pendentes = [...abertos,
+    ...pendentesDaMatriz(componentes).filter((c) => !vistos.has(c.codigo))];
+
+  const d = deficitEletivas(componentes);
+  alvo.append(el('p', { className: 'note', textContent:
+    `Pendências tiradas da matriz ${MATRIZ.matriz} (${MATRIZ.componentes.length} componentes) `
+    + `cruzada com o histórico lançado. Eletiva a escolher entra como bloco de reserva: `
+    + `faltam ${d.faltaSubgrupoA} h-aula do Subgrupo A e ${d.faltaSubgrupoB} do Subgrupo B.` }));
 
   let horasConcluidas = 0;
   try {
@@ -502,7 +515,7 @@ function renderCronograma(opcoes) {
       corpo.append(el('tr', {}, [
         el('td', { textContent: c.codigo }),
         el('td', { textContent: c.nome }),
-        el('td', { className: 'num', textContent: c.horas + ' h' }),
+        el('td', { className: 'num', textContent: h(c.horas) }),
         el('td', { className: 'num', textContent: c.horasSemanais + ' h/sem' }),
         el('td', { textContent: (c.prerequisitos ?? []).join(', ') || '—' }),
       ]));
