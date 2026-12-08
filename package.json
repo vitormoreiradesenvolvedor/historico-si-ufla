@@ -1,0 +1,10 @@
+{
+  "name": "historico-si-ufla",
+  "version": "0.1.0",
+  "description": "Calcula a integralização do curso de Sistemas de Informação da UFLA a partir do histórico escolar, sem enviar o documento a servidor algum.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test \"test/**/*.test.mjs\""
+  }
+}
