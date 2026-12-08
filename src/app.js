@@ -302,3 +302,246 @@ function render() {
 }
 
 render();
+
+// ---------------------------------------------------------------------------
+// Importação do PDF do histórico
+// ---------------------------------------------------------------------------
+
+import { parseHistorico, prontoParaImportar } from './parser.js';
+
+const PDFJS_VERSAO = '4.0.379';
+const PDFJS_BASE = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSAO}`;
+
+let revisao = [];
+
+async function carregaPdfJs() {
+  const mod = await import(/* @vite-ignore */ `${PDFJS_BASE}/pdf.min.mjs`);
+  mod.GlobalWorkerOptions.workerSrc = `${PDFJS_BASE}/pdf.worker.min.mjs`;
+  return mod;
+}
+
+async function textoDoPdf(arquivo) {
+  const pdfjs = await carregaPdfJs();
+  const doc = await pdfjs.getDocument({ data: await arquivo.arrayBuffer() }).promise;
+  const paginas = [];
+  for (let n = 1; n <= doc.numPages; n++) {
+    const pagina = await doc.getPage(n);
+    const conteudo = await pagina.getTextContent();
+    // Reconstrói as linhas pela coordenada vertical de cada fragmento.
+    const porLinha = new Map();
+    for (const item of conteudo.items) {
+      const y = Math.round(item.transform[5]);
+      if (!porLinha.has(y)) porLinha.set(y, []);
+      porLinha.get(y).push(item.str);
+    }
+    const ys = [...porLinha.keys()].sort((a, b) => b - a);
+    paginas.push(ys.map((y) => porLinha.get(y).join(' ')).join('\n'));
+  }
+  return paginas.join('\n');
+}
+
+$('#pdf-botao').addEventListener('click', () => $('#pdf-arquivo').click());
+
+$('#pdf-arquivo').addEventListener('change', async (ev) => {
+  const arquivo = ev.target.files[0];
+  ev.target.value = '';
+  if (!arquivo) return;
+
+  const status = $('#pdf-status');
+  status.textContent = 'Lendo o PDF…';
+  try {
+    const texto = await textoDoPdf(arquivo);
+    const r = parseHistorico(texto);
+    revisao = r.componentes;
+    status.textContent =
+      `${r.resumo.total} componente(s) encontrados — ${r.resumo.alta} completos, `
+      + `${r.resumo.revisar} precisam de revisão. `
+      + `${r.ignoradas.length} linha(s) ignoradas.`;
+    renderRevisao(r);
+  } catch (e) {
+    status.textContent = 'Não foi possível ler o PDF: ' + e.message;
+    revisao = [];
+    $('#revisao').replaceChildren();
+  }
+});
+
+function renderRevisao(r) {
+  const alvo = $('#revisao');
+  alvo.replaceChildren();
+  if (!revisao.length) return;
+
+  alvo.append(el('h3', { textContent: 'Conferência antes de importar' }));
+
+  const corpo = el('tbody');
+  revisao.forEach((c, i) => {
+    const sel = el('select');
+    sel.append(el('option', { value: '', textContent: '— eixo —' }));
+    for (const id of EIXO_IDS) {
+      sel.append(el('option', { value: id, textContent: EIXOS[id].rotulo, selected: c.eixo === id }));
+    }
+    sel.addEventListener('change', () => { c.eixo = sel.value || null; renderRevisao(r); });
+
+    const sit = el('select');
+    sit.append(el('option', { value: '', textContent: '—' }));
+    for (const [id, s] of Object.entries(SITUACOES)) {
+      sit.append(el('option', { value: id, textContent: id, selected: c.situacao === id }));
+    }
+    sit.addEventListener('change', () => { c.situacao = sit.value || null; renderRevisao(r); });
+
+    const horas = el('input', { type: 'number', value: c.horas ?? '', min: '0',
+                                style: 'width:5.5em' });
+    horas.addEventListener('input', () => {
+      c.horas = horas.value === '' ? null : Number(horas.value);
+      renderRevisao(r);
+    });
+
+    const pronto = prontoParaImportar(c);
+    corpo.append(el('tr', {}, [
+      el('td', { textContent: c.codigo }),
+      el('td', { textContent: c.nome || '(sem nome)' }),
+      el('td', {}, sel),
+      el('td', {}, horas),
+      el('td', {}, sit),
+      el('td', { className: 'num', textContent: c.nota ?? '—' }),
+      el('td', { className: 'num', textContent: c.frequencia == null ? '—' : c.frequencia + '%' }),
+      el('td', {}, el('span', {
+        className: 'pill ' + (pronto ? 'ok' : c.confianca === 'baixa' ? 'bad' : 'warn'),
+        textContent: pronto ? 'pronto' : (c.faltando.length ? c.faltando.join(', ') : 'eixo'),
+      })),
+    ]));
+  });
+
+  alvo.append(el('table', {}, [
+    el('thead', {}, el('tr', {}, [
+      el('th', { textContent: 'Código' }), el('th', { textContent: 'Nome' }),
+      el('th', { textContent: 'Eixo' }), el('th', { textContent: 'Horas' }),
+      el('th', { textContent: 'Sit.' }), el('th', { className: 'num', textContent: 'Nota' }),
+      el('th', { className: 'num', textContent: 'Freq.' }), el('th', { textContent: 'Estado' }),
+    ])),
+    corpo,
+  ]));
+
+  const prontos = revisao.filter(prontoParaImportar);
+  const bt = el('button', { type: 'button',
+    textContent: `Importar ${prontos.length} de ${revisao.length}`,
+    disabled: prontos.length === 0 });
+  bt.addEventListener('click', () => {
+    componentes.push(...prontos.map((c) => ({
+      codigo: c.codigo, nome: c.nome, eixo: c.eixo, horas: c.horas,
+      situacao: c.situacao, nota: c.nota, frequencia: c.frequencia,
+    })));
+    revisao = revisao.filter((c) => !prontoParaImportar(c));
+    $('#pdf-status').textContent = `${prontos.length} componente(s) importados.`;
+    renderRevisao(r);
+    render();
+  });
+
+  const acoes = el('div', { className: 'actions', style: 'margin-top:12px' }, bt);
+  const limpar = el('button', { className: 'ghost', type: 'button', textContent: 'Descartar extração' });
+  limpar.addEventListener('click', () => {
+    revisao = [];
+    $('#pdf-status').textContent = '';
+    alvo.replaceChildren();
+  });
+  acoes.append(limpar);
+  alvo.append(acoes);
+
+  if (r.repetidos.length) {
+    alvo.append(el('p', { className: 'note', textContent:
+      'Componentes com mais de uma tentativa no histórico: '
+      + r.repetidos.map((x) => `${x.codigo} (${x.tentativas})`).join(' · ')
+      + '. Mantenha todas as linhas: o art. 171 conta tentativas, não componentes.' }));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Cronograma projetado
+// ---------------------------------------------------------------------------
+
+import { projeta, verifica } from './cronograma.js';
+import { resumo as resumoEixos } from './integralizacao.js';
+
+$('#form-cronograma').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const d = Object.fromEntries(new FormData(ev.target));
+  renderCronograma({
+    semestreInicial: d.semestreInicial,
+    aceRestante: Number(d.ace),
+    cccRestante: Number(d.ccc),
+    maxHorasSemanais: Number(d.teto),
+  });
+});
+
+function renderCronograma(opcoes) {
+  const alvo = $('#cronograma');
+  alvo.replaceChildren();
+
+  const pendentes = componentes
+    .filter((c) => c.situacao !== 'AP')
+    .map((c) => ({ ...c, prerequisitos: c.prerequisitos ?? [] }));
+
+  if (!pendentes.length) {
+    alvo.append(el('p', { className: 'empty',
+      textContent: 'Nenhum componente pendente lançado para projetar.' }));
+    return;
+  }
+
+  let horasConcluidas = 0;
+  try {
+    horasConcluidas = resumoEixos(componentes).total.aproveitado;
+  } catch { /* lista inconsistente: projeta a partir de zero */ }
+
+  const p = projeta({ pendentes, horasConcluidas, ...opcoes });
+  const v = verifica(p, opcoes.maxHorasSemanais);
+
+  for (const s of p.semestres) {
+    alvo.append(el('h3', { textContent:
+      `${s.rotulo} — ${s.horasAulaSemanais} h-aula/semana (folga ${s.folga})` }));
+    const corpo = el('tbody');
+    for (const c of s.componentes) {
+      corpo.append(el('tr', {}, [
+        el('td', { textContent: c.codigo }),
+        el('td', { textContent: c.nome }),
+        el('td', { className: 'num', textContent: c.horas + ' h' }),
+        el('td', { className: 'num', textContent: c.horasSemanais + ' h/sem' }),
+        el('td', { textContent: (c.prerequisitos ?? []).join(', ') || '—' }),
+      ]));
+    }
+    corpo.append(el('tr', {}, [
+      el('td', { textContent: '' }),
+      el('td', { textContent: `ACE ${s.ace} h · CCC ${s.ccc} h` }),
+      el('td', { className: 'num', textContent: s.horasAoFim + ' h' }),
+      el('td', { className: 'num', textContent: s.percentualAoFim + '%' }),
+      el('td', { textContent: 'ao fim do semestre' }),
+    ]));
+    alvo.append(el('table', {}, [
+      el('thead', {}, el('tr', {}, [
+        el('th', { textContent: 'Código' }), el('th', { textContent: 'Nome completo' }),
+        el('th', { className: 'num', textContent: 'Carga' }),
+        el('th', { className: 'num', textContent: 'Semanal' }),
+        el('th', { textContent: 'Pré-req.' }),
+      ])),
+      corpo,
+    ]));
+  }
+
+  alvo.append(el('div', { className: 'total' }, [
+    el('b', { textContent: p.colacao ?? '—' }),
+    el('span', { textContent: 'semestre projetado de colação' }),
+    el('span', { className: 'pill ' + (v.ok ? 'ok' : 'bad'),
+      textContent: v.ok ? 'cronograma válido' : `${v.problemas.length} problema(s)` }),
+    p.tcc
+      ? el('span', { className: 'pill ok',
+          textContent: `${COMPONENTE_TCC} em ${p.tcc.semestre} (${p.tcc.percentualAoFim}%)` })
+      : el('span', { className: 'pill warn', textContent: `${COMPONENTE_TCC} não alocado` }),
+  ]));
+
+  for (const texto of [...v.problemas, ...p.avisos]) {
+    alvo.append(el('p', { className: 'note', textContent: '⚠ ' + texto }));
+  }
+}
+
+// Na demonstração, projeta já na carga para que a página mostre o fluxo inteiro.
+if (new URLSearchParams(location.search).has('exemplo')) {
+  $('#form-cronograma').requestSubmit();
+}

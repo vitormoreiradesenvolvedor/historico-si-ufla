@@ -111,6 +111,22 @@ button:hover { filter: brightness(1.08); }
 </p>
 
 <section>
+  <h2>Importar do PDF do histórico</h2>
+  <p class="empty">
+    O PDF é lido aqui mesmo, no navegador, e não é enviado a lugar nenhum.
+    O que for extraído entra numa tela de conferência antes de valer: o layout do
+    histórico muda entre versões do SIG, e dado acadêmico aceito sem revisão é
+    exatamente o que o Diagnóstico proíbe.
+  </p>
+  <div class="actions" style="margin-top:10px">
+    <button type="button" id="pdf-botao">Selecionar PDF do histórico</button>
+    <input type="file" id="pdf-arquivo" accept="application/pdf" hidden>
+    <span class="empty" id="pdf-status"></span>
+  </div>
+  <div id="revisao"></div>
+</section>
+
+<section>
   <h2>Componentes do histórico</h2>
   <form class="form-grid" id="form">
     <label>Código <input name="codigo" required placeholder="GCC178" autocomplete="off"></label>
@@ -140,6 +156,23 @@ button:hover { filter: brightness(1.08); }
 <section>
   <h2>Verificações da Resolução CEPE nº 98/2026</h2>
   <div id="regras"></div>
+</section>
+
+<section>
+  <h2>Cronograma projetado até a colação</h2>
+  <form class="form-grid" id="form-cronograma" style="grid-template-columns:repeat(4,1fr) auto">
+    <label>Semestre inicial <input name="semestreInicial" value="2027/1" pattern="\d{4}/[12]" required></label>
+    <label>ACE a cumprir (h) <input name="ace" type="number" min="0" step="1" value="310"></label>
+    <label>CCC a cumprir (h) <input name="ccc" type="number" min="0" step="1" value="84"></label>
+    <label>Teto h-aula/semana <input name="teto" type="number" min="1" max="40" step="1" value="32"></label>
+    <label>&nbsp;<button type="submit">Projetar</button></label>
+  </form>
+  <p class="empty">
+    Projeta a partir dos componentes lançados com situação diferente de aprovado,
+    mais o que você acrescentar como pendente. Respeita o teto do art. 55, o
+    pré-requisito em semestre anterior e o gate de 60% do TCC1448.
+  </p>
+  <div id="cronograma"></div>
 </section>
 
 <footer class="note">
