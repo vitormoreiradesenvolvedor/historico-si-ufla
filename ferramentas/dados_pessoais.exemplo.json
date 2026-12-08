@@ -2,7 +2,7 @@
   "_leia": "Copie para dados_pessoais.json e preencha. Campos com [] são seus; nada aqui é inventado pelo gerador.",
 
   "identificacao": {
-    "nome": "Vitor Oliveira Moreira",
+    "nome": "[seu nome como consta no SIG]",
     "matricula": "[copiar do SIG]",
     "email": "[sua conta @estudante.ufla.br]",
     "ingresso": "[aaaa/n]",
