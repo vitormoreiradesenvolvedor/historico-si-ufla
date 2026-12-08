@@ -175,6 +175,13 @@ def secao_protocolo(S, d):
     S.append(PageBreak())
 
 
+def des_oficial(d):
+    """Percentual que o SIG publica, quando informado — para confronto, nunca para
+    substituir o calculado."""
+    v = d.get("desempenho", {}).get("percentual_oficial_sig")
+    return float(v) if isinstance(v, (int, float)) else None
+
+
 def secao_levantamento(S, res, comps, d):
     S.append(P("3. Levantamento da situação atual", H1))
     S.append(P("3.1 Integralização por eixo", H2))
@@ -212,6 +219,28 @@ def secao_levantamento(S, res, comps, d):
                   row("Tempo de integralização do curso",
                       f"{R.SEMESTRES_PADRAO} semestres (padrão) a {R.SEMESTRES_MAXIMO} (máximo)")],
                  [10.0 * cm, 7.0 * cm]))
+
+    oficial = des_oficial(d)
+    if oficial is not None:
+        S.append(Spacer(1, 6))
+        S.append(P("3.1.1 Confronto com o percentual oficial do SIG", H2))
+        delta = round(t["percentual"] - oficial, 2)
+        S.append(tbl([hdr("Origem", "Percentual", "Como é calculado"),
+                      row("Calculado aqui", pct(t["percentual"]),
+                          f"aproveitado em cada eixo sobre as {h(R.TOTAL_PPC)} do PPC, "
+                          f"ACE incluída"),
+                      row("SIG — Progresso no Curso", pct(oficial),
+                          "obrigatórias e eletivas aprovadas sobre o total em hora-aula da "
+                          "matriz; a ACE fica fora do numerador e do denominador"),
+                      row("Diferença", pct(round(abs(delta), 2)),
+                          "é a ACE: a tabela do PPC conta as 310 h no total do curso, "
+                          "a matriz registrada no SIG carrega exigência 0 para a ACE")],
+                     [4.4 * cm, 2.6 * cm, 10.0 * cm]))
+        S.append(Spacer(1, 4))
+        S.append(P("<b>Os dois números estão certos e medem coisas diferentes.</b> O percentual "
+                   "que vale para a Universidade é o do SIG; o calculado aqui serve para o "
+                   "cronograma, que precisa alocar as horas de ACE e de CCC como trabalho a "
+                   "fazer. Nenhum dos dois foi arredondado a favor.", SMALL))
 
     S.append(P("3.2 Desempenho", H2))
     des = d["desempenho"]
