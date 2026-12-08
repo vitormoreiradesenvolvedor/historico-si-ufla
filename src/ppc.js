@@ -31,6 +31,12 @@ export const MAX_HORAS_AULA_SEMANAIS = 32;
 // Mínimo de horas-aula em Administração e Humanas dentro dos eletivos.
 export const MIN_ELETIVAS_ADM_HUMANAS = 204;
 
+// Ritmo de referência do PPC para os cinco semestres finais: 310 h de ACE e
+// 84 h de CCC divididas por cinco. Serve de teto por semestre na projeção,
+// para que as horas não se concentrem num semestre só.
+export const ACE_POR_SEMESTRE = Math.ceil(EIXOS.ace.exigido / 5);
+export const CCC_POR_SEMESTRE = Math.ceil(EIXOS.ccc.exigido / 5);
+
 export const SITUACOES = {
   AP: { rotulo: 'Aprovado',                   conclui: true,  reprova: false },
   EC: { rotulo: 'Em curso',                   conclui: false, reprova: false },
