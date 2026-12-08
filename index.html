@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integralização SI/UFLA</title>
+<style>
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --border: #d6dae2; --text: #16202e;
+  --muted: #5d6b7f; --accent: #1d4ed8; --ok: #16794a; --warn: #9a5b00;
+  --bad: #b4232a; --track: #e6e9ef;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151b; --surface: #181e26; --border: #2c3744; --text: #e6ebf2;
+    --muted: #97a4b7; --accent: #7ba2ff; --ok: #5bc48d; --warn: #e0a338;
+    --bad: #ff7a7a; --track: #232c38;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151b; --surface: #181e26; --border: #2c3744; --text: #e6ebf2;
+  --muted: #97a4b7; --accent: #7ba2ff; --ok: #5bc48d; --warn: #e0a338;
+  --bad: #ff7a7a; --track: #232c38;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.wrap { max-width: 1120px; margin: 0 auto; padding: 24px 16px 72px; }
+header { margin-bottom: 20px; }
+h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.01em; }
+.sub { color: var(--muted); font-size: 13px; margin: 0; }
+.privacy {
+  margin: 14px 0 0; padding: 9px 12px; border-left: 3px solid var(--ok);
+  background: var(--surface); border-radius: 0 6px 6px 0; font-size: 13px; color: var(--muted);
+}
+section {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 16px; margin-bottom: 16px;
+}
+h2 { font-size: 15px; margin: 0 0 12px; letter-spacing: -0.005em; }
+h3 { font-size: 13px; margin: 18px 0 8px; color: var(--muted); font-weight: 600;
+     text-transform: uppercase; letter-spacing: 0.04em; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+th { font-weight: 600; color: var(--muted); font-size: 12px;
+     text-transform: uppercase; letter-spacing: 0.04em; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tbody tr:last-child td { border-bottom: none; }
+input, select, button {
+  font: inherit; color: var(--text); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px;
+}
+input:focus-visible, select:focus-visible, button:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 1px;
+}
+button {
+  background: var(--accent); color: #fff; border-color: transparent;
+  cursor: pointer; font-weight: 500; padding: 7px 14px;
+}
+button.ghost { background: transparent; color: var(--text); border-color: var(--border); }
+button:hover { filter: brightness(1.08); }
+.form-grid {
+  display: grid; gap: 8px; margin-bottom: 12px;
+  grid-template-columns: 1fr 2.2fr 1.3fr 0.8fr 1.1fr 0.8fr 0.8fr auto;
+}
+.form-grid label { display: flex; flex-direction: column; gap: 3px;
+  font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.form-grid input, .form-grid select { width: 100%; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.bar { height: 7px; background: var(--track); border-radius: 4px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); }
+.bar > i.full { background: var(--ok); }
+.total {
+  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  padding: 12px 0 4px; border-top: 2px solid var(--border); margin-top: 8px;
+}
+.total b { font-size: 28px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.pill {
+  display: inline-block; padding: 2px 8px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 600; border: 1px solid transparent;
+}
+.pill.ok { color: var(--ok); border-color: var(--ok); }
+.pill.warn { color: var(--warn); border-color: var(--warn); }
+.pill.bad { color: var(--bad); border-color: var(--bad); }
+.empty { color: var(--muted); font-size: 13.5px; margin: 4px 0; }
+.note { color: var(--muted); font-size: 12px; margin-top: 10px; }
+.del { background: transparent; color: var(--bad); border: none; padding: 2px 6px;
+       cursor: pointer; font-size: 16px; line-height: 1; }
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+@media (max-width: 860px) {
+  .form-grid { grid-template-columns: 1fr 1fr; }
+  .form-grid .wide { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar">
+  <div>
+    <h1>Integralização SI/UFLA</h1>
+    <p class="sub">Sistemas de Informação · matriz 202301G014 · 3000,67 h em cinco eixos</p>
+  </div>
+  <button class="ghost" id="tema" type="button">Tema</button>
+</header>
+
+<p class="privacy">
+  Tudo é calculado no seu navegador. Nenhum dado acadêmico é enviado a servidor algum,
+  e o que você digita fica salvo só nesta máquina.
+</p>
+
+<section>
+  <h2>Componentes do histórico</h2>
+  <form class="form-grid" id="form">
+    <label>Código <input name="codigo" required placeholder="GCC178" autocomplete="off"></label>
+    <label class="wide">Nome completo <input name="nome" required placeholder="Estrutura de Dados" autocomplete="off"></label>
+    <label>Eixo <select name="eixo" id="eixo"></select></label>
+    <label>Horas <input name="horas" type="number" min="0" step="1" required value="68"></label>
+    <label>Situação <select name="situacao" id="situacao"></select></label>
+    <label>Nota <input name="nota" type="number" min="0" max="100" step="1" placeholder="—"></label>
+    <label>Freq. % <input name="frequencia" type="number" min="0" max="100" step="1" placeholder="—"></label>
+    <label>&nbsp;<button type="submit">Adicionar</button></label>
+  </form>
+  <div id="lista"></div>
+  <div class="actions" style="margin-top:14px">
+    <button class="ghost" type="button" id="exportar">Exportar JSON</button>
+    <button class="ghost" type="button" id="importar">Importar JSON</button>
+    <button class="ghost" type="button" id="exemplo">Carregar exemplo</button>
+    <button class="ghost" type="button" id="limpar">Limpar tudo</button>
+    <input type="file" id="arquivo" accept="application/json" hidden>
+  </div>
+</section>
+
+<section>
+  <h2>Integralização por eixo</h2>
+  <div id="resumo"></div>
+</section>
+
+<section>
+  <h2>Verificações da Resolução CEPE nº 98/2026</h2>
+  <div id="regras"></div>
+</section>
+
+<footer class="note">
+  Referências: Projeto Pedagógico do Curso de Sistemas de Informação (UFLA) ·
+  matriz curricular 202301G014 · Resolução CEPE nº 98, de 14 de maio de 2026.
+  Esta ferramenta não substitui o histórico oficial nem a Secretaria Integrada do ICET.
+</footer>
+</div>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
