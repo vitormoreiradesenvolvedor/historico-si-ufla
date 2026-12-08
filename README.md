@@ -18,6 +18,31 @@ dá tempo — faz na mão, e erra.
 
 ## O que a ferramenta faz
 
+### Importa o PDF do histórico
+
+Lê o PDF no próprio navegador com pdf.js, reconstrói as linhas pela coordenada
+vertical dos fragmentos de texto e extrai os componentes. O resultado passa por
+uma tela de conferência: cada linha mostra o que foi extraído, o que ficou
+faltando e qual a confiança, e só entra no cálculo depois que você classifica o
+eixo e confirma. O eixo nunca vem do histórico — é decisão de quem usa.
+
+Tentativas repetidas do mesmo componente são preservadas, não deduplicadas: o
+art. 171 conta tentativas.
+
+### Projeta o cronograma até a colação
+
+Aloca os componentes pendentes em semestres respeitando, nesta ordem: o
+pré-requisito concluído em semestre anterior, o teto de 32 horas-aula semanais
+do art. 55, e o gate de 60% do curso para o `TCC1448`. Distribui as horas de ACE
+e de CCC ao longo dos semestres, em contas separadas, no ritmo de referência do
+PPC (62 h e 17 h por semestre) — e estende a projeção se as horas não couberem
+no número de semestres que os componentes exigiriam.
+
+Ao fim, confere a própria projeção contra as travas do enunciado e lista o que
+estiver violado.
+
+### Confere a integralização
+
 - Distribui as horas concluídas nos cinco eixos do PPC: obrigatórios (1983 h),
   eletivos (284 h), ACE (310 h), TCC/Estágio (340 h) e CCC (84 h).
 - Calcula o percentual do curso sobre as 3000,67 h totais, **sem deixar hora
@@ -49,7 +74,7 @@ histórico fictício: `http://localhost:8000/?exemplo`.
 npm test
 ```
 
-18 testes em `test/`, sem dependência externa (`node --test`). Cobrem o motor de
+44 testes em `test/`, sem dependência externa (`node --test`). Cobrem o motor de
 integralização e cada regra implementada da CEPE 98/2026. Os casos de
 recuperação reproduzem os quatro estudantes do estudo de dirigido da Aula 03
 (Caio 52/80%, Duda 44/78%, Enzo 38/90%, Fê 58/60%).
@@ -61,13 +86,18 @@ recuperação reproduzem os quatro estudantes do estudo de dirigido da Aula 03
 | `src/ppc.js` | dados do PPC de SI e da matriz 202301G014; nenhuma lógica |
 | `src/integralizacao.js` | motor de cálculo por eixo e gate do TCC |
 | `src/regras.js` | verificações da Resolução CEPE nº 98/2026 |
+| `src/parser.js` | extração de componentes do texto do histórico |
+| `src/cronograma.js` | projeção dos semestres e verificação das travas |
 | `src/app.js` | interface e persistência local |
 | `index.html` | página única, sem etapa de build |
 
 ## Limites conhecidos
 
-- A entrada dos componentes é manual. A leitura automática do PDF do histórico
-  é o próximo incremento.
+- O layout do histórico da UFLA não é um formato publicado e muda entre versões
+  do SIG. O parser extrai candidatos e marca a confiança de cada linha; a
+  conferência antes de importar não é opcional.
+- pdf.js é carregado de CDN (cdnjs). É a única dependência externa, e só é
+  buscada quando você seleciona um PDF — a ferramenta funciona inteira sem ela.
 - A hipótese I do art. 171 depende do CRA e do número de aprovações e
   reprovações **por período** (art. 116, § 3º), que esta versão ainda não
   recebe: a hipótese aparece sempre com 0 períodos apurados.
