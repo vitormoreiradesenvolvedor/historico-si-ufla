@@ -1,5 +1,8 @@
 # Integralização SI/UFLA
 
+**No ar:** <https://vitormoreiradesenvolvedor.github.io/historico-si-ufla/>
+· [demonstração com histórico fictício](https://vitormoreiradesenvolvedor.github.io/historico-si-ufla/?exemplo)
+
 Calcula quanto do curso de Sistemas de Informação da UFLA você já integralizou,
 a partir dos componentes do histórico escolar, e confronta o resultado com as
 travas da Resolução CEPE nº 98, de 14 de maio de 2026.
