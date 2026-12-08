@@ -1,0 +1,10 @@
+{"versao":1,"componentes":[
+{"codigo":"GCC178","nome":"Introdução aos Algoritmos","eixo":"obrigatorios","horas":68,"situacao":"AP","nota":78,"frequencia":92},
+{"codigo":"GCC179","nome":"Matemática Discreta","eixo":"obrigatorios","horas":68,"situacao":"AP","nota":65,"frequencia":88},
+{"codigo":"MAT101","nome":"Cálculo I","eixo":"obrigatorios","horas":68,"situacao":"AP","nota":61,"frequencia":80},
+{"codigo":"GCC180","nome":"Estrutura de Dados","eixo":"obrigatorios","horas":68,"situacao":"RN","nota":52,"frequencia":80},
+{"codigo":"MAT102","nome":"Cálculo II","eixo":"obrigatorios","horas":68,"situacao":"RA","nota":38,"frequencia":45},
+{"codigo":"GCC265","nome":"Mentoria Acadêmica I","eixo":"obrigatorios","horas":34,"situacao":"EC","nota":null,"frequencia":100},
+{"codigo":"GAE101","nome":"Projeto de Extensão em Software Livre","eixo":"ace","horas":62,"situacao":"AP","nota":null,"frequencia":null},
+{"codigo":"GCC900","nome":"Monitoria em Introdução aos Algoritmos","eixo":"ccc","horas":17,"situacao":"AP","nota":null,"frequencia":null}
+]}

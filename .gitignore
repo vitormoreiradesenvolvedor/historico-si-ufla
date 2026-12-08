@@ -1,2 +1,7 @@
 node_modules/
 .DS_Store
+
+# Dados acadêmicos reais nunca entram no repositório.
+ferramentas/dados_pessoais.json
+ferramentas/historico-si.json
+ferramentas/*.pdf

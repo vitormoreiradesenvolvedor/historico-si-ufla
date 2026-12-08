@@ -1,0 +1,127 @@
+{
+ "_leia": "DADOS FICTÍCIOS. Existem só para demonstrar o gerador funcionando ponta a ponta.",
+ "identificacao": {
+  "nome": "Estudante Exemplo",
+  "matricula": "202300000",
+  "email": "estudante.exemplo@estudante.ufla.br",
+  "ingresso": "2025/1",
+  "periodo_atual": "3",
+  "enade": "fora do ciclo"
+ },
+ "protocolo_formulario": {
+  "data_hora": "31/08/2026, 22:14",
+  "conta_envio": "estudante.exemplo@estudante.ufla.br",
+  "assunto_email": "Diagnóstico Individual GCC265 — cópia das respostas"
+ },
+ "desempenho": {
+  "cra_acumulado": 62,
+  "cra_ultimo_periodo": 55,
+  "trancamentos_gerais": 0,
+  "periodos": [
+   {
+    "rotulo": "2025/1",
+    "cra": 68,
+    "aprovacoes": 4,
+    "reprovacoes": 0
+   },
+   {
+    "rotulo": "2025/2",
+    "cra": 55,
+    "aprovacoes": 2,
+    "reprovacoes": 2
+   }
+  ]
+ },
+ "swot": {
+  "forcas": [
+   {
+    "item": "Aprovado em Introdução aos Algoritmos com 78",
+    "evidencia": "GCC178, nota 78, frequência 92%"
+   },
+   {
+    "item": "Vínculo ativo em projeto de extensão desde 2025/2",
+    "evidencia": "GAE101, 62 h já registradas no eixo ACE"
+   },
+   {
+    "item": "Monitoria concluída com certificado e carga horária escrita",
+    "evidencia": "GCC900, 17 h no eixo CCC"
+   }
+  ],
+  "fraquezas": [
+   {
+    "item": "Reprovei MAT102 por abandono após parar de ir às aulas no meio do semestre",
+    "evidencia": "MAT102, 45% de frequência, situação RA"
+   },
+   {
+    "item": "Fiquei a 8 pontos da aprovação em Estrutura de Dados",
+    "evidencia": "GCC180, nota 52, frequência 80%"
+   },
+   {
+    "item": "CRA do último período caiu de 68 para 55",
+    "evidencia": "2025/1 CRA 68; 2025/2 CRA 55, com 2 aprovações e 2 reprovações"
+   }
+  ],
+  "oportunidades": [
+   {
+    "item": "GCC180 alcança as quatro portas de recuperação",
+    "evidencia": "nota 52 e 80% de frequência: arts. 128, 129, 130 e 131"
+   },
+   {
+    "item": "Projetos de extensão do ICET com vaga aberta",
+    "evidencia": "PyLadies Lavras e Robótica Inclusiva, programas ativos"
+   },
+   {
+    "item": "Certificados do 1º e 2º período ainda valem para CCC",
+    "evidencia": "Resolução de CCC: sem prazo de validade para o registro"
+   }
+  ],
+  "ameacas": [
+   {
+    "item": "A reprovação por abandono em MAT102 me joga para o fim da fila de matrícula",
+    "evidencia": "art. 121, parágrafo único: não prescreve; art. 106, critério I"
+   },
+   {
+    "item": "Um período de rendimento insuficiente já contabilizado",
+    "evidencia": "2025/2: CRA 55 < 60 e 2 reprovações ≥ 2 aprovações, art. 116 § 3º"
+   },
+   {
+    "item": "MAT102 é pré-requisito de componentes do 4º período",
+    "evidencia": "matriz 202301G014, cadeia de Cálculo"
+   }
+  ]
+ },
+ "cronograma": {
+  "semestre_inicial": "2027/1",
+  "ace_restante": 248,
+  "ccc_restante": 67,
+  "pendentes_extras": [
+   {
+    "codigo": "GCC300",
+    "nome": "Banco de Dados",
+    "eixo": "obrigatorios",
+    "horas": 68,
+    "horasAulaSemanais": 4,
+    "prerequisitos": [
+     "GCC180"
+    ]
+   },
+   {
+    "codigo": "TCC1448",
+    "nome": "Trabalho de Conclusão de Curso",
+    "eixo": "tcc_estagio",
+    "horas": 340,
+    "horasAulaSemanais": 4,
+    "prerequisitos": []
+   }
+  ]
+ },
+ "tcc": {
+  "rota": "projeto acadêmico",
+  "orientador": "a definir — DCC"
+ },
+ "declaracao_ia": {
+  "ferramenta": "nenhuma",
+  "usos": "não utilizei",
+  "nao_usos": "não se aplica"
+ }
+}

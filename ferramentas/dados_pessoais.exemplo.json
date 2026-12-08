@@ -1,0 +1,59 @@
+{
+  "_leia": "Copie para dados_pessoais.json e preencha. Campos com [] são seus; nada aqui é inventado pelo gerador.",
+
+  "identificacao": {
+    "nome": "Vitor Oliveira Moreira",
+    "matricula": "[copiar do SIG]",
+    "email": "[sua conta @estudante.ufla.br]",
+    "ingresso": "[aaaa/n]",
+    "periodo_atual": "[número]",
+    "enade": "[já participei | estou no ciclo | fora do ciclo]"
+  },
+
+  "protocolo_formulario": {
+    "data_hora": "[dd/mm/aaaa, hh:mm — do e-mail de cópia do Google Forms]",
+    "conta_envio": "[a mesma conta institucional]",
+    "assunto_email": "[assunto do e-mail de cópia]"
+  },
+
+  "desempenho": {
+    "cra_acumulado": null,
+    "cra_ultimo_periodo": null,
+    "trancamentos_gerais": 0,
+    "periodos": [
+      { "rotulo": "2025/1", "cra": 0, "aprovacoes": 0, "reprovacoes": 0 }
+    ]
+  },
+
+  "swot": {
+    "_regra": "3 itens por quadrante. Cada um com evidência: nota, código de componente, percentual, artigo, edital com prazo. 'Tenho dificuldade de organização' não pontua.",
+    "forcas":        [ { "item": "", "evidencia": "" } ],
+    "fraquezas":     [ { "item": "", "evidencia": "" } ],
+    "oportunidades": [ { "item": "", "evidencia": "" } ],
+    "ameacas":       [ { "item": "", "evidencia": "" } ]
+  },
+
+  "cronograma": {
+    "semestre_inicial": "2027/1",
+    "ace_restante": 310,
+    "ccc_restante": 84,
+    "pendentes_extras": [
+      {
+        "_leia": "Componentes que você ainda vai cursar e que não estão no histórico. Código e nome completo copiados da matriz 202301G014.",
+        "codigo": "", "nome": "", "eixo": "obrigatorios",
+        "horas": 68, "horasAulaSemanais": 4, "prerequisitos": []
+      }
+    ]
+  },
+
+  "tcc": {
+    "rota": "[estágio | projeto acadêmico | projeto empreendedor]",
+    "orientador": "[nome e departamento]"
+  },
+
+  "declaracao_ia": {
+    "ferramenta": "[ferramenta e versão, ou 'não utilizei']",
+    "usos": "[em que foi usada]",
+    "nao_usos": "[em que não foi usada]"
+  }
+}

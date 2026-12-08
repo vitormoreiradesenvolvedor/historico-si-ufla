@@ -1,0 +1,25 @@
+{
+  "componentes": [
+    {"codigo":"GCC178","nome":"Introdução aos Algoritmos","eixo":"obrigatorios","horas":68,"situacao":"AP","nota":78,"frequencia":92},
+    {"codigo":"GCC180","nome":"Estrutura de Dados","eixo":"obrigatorios","horas":68,"situacao":"RN","nota":52,"frequencia":80},
+    {"codigo":"GCC180","nome":"Estrutura de Dados","eixo":"obrigatorios","horas":68,"situacao":"RN","nota":44,"frequencia":78},
+    {"codigo":"GCC180","nome":"Estrutura de Dados","eixo":"obrigatorios","horas":68,"situacao":"RA","nota":38,"frequencia":40},
+    {"codigo":"MAT102","nome":"Cálculo II","eixo":"obrigatorios","horas":68,"situacao":"RN","nota":55,"frequencia":90},
+    {"codigo":"MAT102","nome":"Cálculo II","eixo":"obrigatorios","horas":68,"situacao":"RN","nota":48,"frequencia":85},
+    {"codigo":"MAT102","nome":"Cálculo II","eixo":"obrigatorios","horas":68,"situacao":"RN","nota":59,"frequencia":76},
+    {"codigo":"GCC265","nome":"Mentoria Acadêmica I","eixo":"obrigatorios","horas":34,"situacao":"EC","nota":null,"frequencia":100},
+    {"codigo":"GAE101","nome":"Projeto de Extensão em Software Livre","eixo":"ace","horas":400,"situacao":"AP","nota":null,"frequencia":null},
+    {"codigo":"GCC900","nome":"Monitoria em Introdução aos Algoritmos","eixo":"ccc","horas":17,"situacao":"AP","nota":null,"frequencia":null}
+  ],
+  "periodos": [
+    {"rotulo":"2025/1","cra":56,"aprovacoes":2,"reprovacoes":3},
+    {"rotulo":"2025/2","cra":52,"aprovacoes":1,"reprovacoes":3},
+    {"rotulo":"2026/1","cra":74,"aprovacoes":5,"reprovacoes":0}
+  ],
+  "pendentes": [
+    {"codigo":"GCC180","nome":"Estrutura de Dados","eixo":"obrigatorios","horas":68,"horasAulaSemanais":4,"prerequisitos":[]},
+    {"codigo":"GCC300","nome":"Banco de Dados","eixo":"obrigatorios","horas":68,"horasAulaSemanais":4,"prerequisitos":["GCC180"]},
+    {"codigo":"TCC1448","nome":"Trabalho de Conclusão de Curso","eixo":"tcc_estagio","horas":340,"horasAulaSemanais":4,"prerequisitos":[]}
+  ],
+  "projecao": {"horasConcluidas": 519, "semestreInicial": "2027/1", "aceRestante": 310, "cccRestante": 84}
+}
